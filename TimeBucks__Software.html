@@ -1,0 +1,1504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Make AI Earning — Automated AI & Referral Software Store</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  <style>
+    :root {
+      --bg-base: #dce8f5;
+      --glass-bg: rgba(255, 255, 255, 0.42);
+      --glass-strong: rgba(255, 255, 255, 0.65);
+      --glass-dark: rgba(15, 26, 46, 0.78);
+      --glass-border: rgba(255, 255, 255, 0.78);
+      --glass-shadow: 0 18px 42px rgba(24, 52, 94, 0.14), inset 0 1.5px 1.5px rgba(255, 255, 255, 0.9), inset 0 -2px 6px rgba(120, 160, 210, 0.22);
+      --text-main: #0f1b2e;
+      --text-muted: #475b78;
+      --accent-blue: #2563eb;
+      --accent-cyan: #06b6d4;
+      --accent-purple: #7c3aed;
+      --accent-amber: #f59e0b;
+      --danger: #e11d48;
+      --success: #059669;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      background:
+        radial-gradient(circle at 12% 15%, rgba(56, 189, 248, 0.35), transparent 42%),
+        radial-gradient(circle at 88% 20%, rgba(168, 85, 247, 0.28), transparent 45%),
+        radial-gradient(circle at 75% 85%, rgba(251, 146, 60, 0.25), transparent 45%),
+        linear-gradient(135deg, #d7e5f4 0%, #e7eff9 50%, #d3e2f3 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding-bottom: 70px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Subtle Geometric Grid & Liquid Prism Orbs (Inspired by Reference Image) */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.35) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.35) 1px, transparent 1px);
+      background-size: 64px 64px;
+      transform: perspective(600px) rotateX(14deg) scale(1.15);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .prism-orb {
+      position: fixed;
+      border-radius: 32px;
+      background: linear-gradient(135deg, rgba(255,255,255,0.75), rgba(147,197,253,0.22) 50%, rgba(192,132,252,0.28));
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 24px 48px rgba(30, 58, 138, 0.14), inset 0 2px 8px rgba(255,255,255,0.95);
+      backdrop-filter: blur(14px);
+      pointer-events: none;
+      z-index: 0;
+      animation: floatPrism 10s ease-in-out infinite alternate;
+    }
+    .prism-1 { width: 170px; height: 170px; top: 90px; right: -30px; transform: rotate(22deg); }
+    .prism-2 { width: 140px; height: 140px; bottom: 10%; left: -25px; transform: rotate(-18deg); animation-delay: -4s; }
+
+    @keyframes floatPrism {
+      0% { transform: translateY(0px) rotate(18deg); }
+      100% { transform: translateY(-22px) rotate(26deg); }
+    }
+
+    /* Liquid Glass Container & Cards */
+    .liquid-panel {
+      background: var(--glass-bg);
+      backdrop-filter: blur(22px) saturate(160%);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      border: 1.5px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+      border-radius: 28px;
+    }
+
+    /* Sticky Liquid Glass Topbar */
+    .topbar {
+      position: sticky;
+      top: 14px;
+      z-index: 50;
+      max-width: 1120px;
+      margin: 14px auto 0;
+      padding: 0 16px;
+    }
+
+    .topbar-inner {
+      padding: 12px 20px;
+      border-radius: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      user-select: none;
+      padding: 5px 14px 5px 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.55);
+      border: 1.5px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08), inset 0 1px 1px #fff;
+      transition: transform 0.2s ease;
+    }
+    .brand-badge:active { transform: scale(0.97); }
+
+    .brand-logo-wrap {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, #0f172a, #1e3a8a);
+      border: 2px solid #f59e0b;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+      flex-shrink: 0;
+    }
+    .brand-logo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .brand-fallback {
+      color: #fff;
+      font-weight: 800;
+      font-size: 16px;
+    }
+
+    .brand-title-box { display: flex; flex-direction: column; }
+    .brand-name {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(90deg, #0f172a, #2563eb 55%, #7c3aed);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .brand-sub {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Liquid Glass Buttons */
+    .glass-btn {
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+      border-radius: 999px;
+      padding: 10px 20px;
+      font-weight: 700;
+      font-size: 13.5px;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(.22,1,.36,1);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+    .glass-btn:active { transform: scale(0.96); }
+
+    .btn-crystal {
+      background: rgba(255, 255, 255, 0.62);
+      color: var(--text-main);
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08), inset 0 1px 1px #fff;
+    }
+    .btn-crystal:hover { background: rgba(255, 255, 255, 0.88); }
+
+    .btn-liquid-primary {
+      background: linear-gradient(135deg, #2563eb 0%, #06b6d4 52%, #7c3aed 100%);
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.65);
+      box-shadow: 0 10px 24px rgba(37, 99, 235, 0.34), inset 0 1.5px 1px rgba(255, 255, 255, 0.65);
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+    }
+    .btn-liquid-primary:hover {
+      box-shadow: 0 14px 28px rgba(37, 99, 235, 0.45), inset 0 1.5px 1px rgba(255, 255, 255, 0.85);
+      transform: translateY(-1px);
+    }
+
+    .btn-danger {
+      background: linear-gradient(135deg, #f43f5e, #e11d48);
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.5);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1120px;
+      margin: 26px auto 0;
+      padding: 0 16px;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Hero Header Strip */
+    .hero-banner {
+      padding: 26px 28px;
+      margin-bottom: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.68);
+      border: 1px solid #fff;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--accent-blue);
+      margin-bottom: 10px;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.1);
+    }
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 8px #10b981;
+    }
+    .hero-banner h1 {
+      font-size: clamp(24px, 3.6vw, 34px);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.2;
+    }
+    .hero-banner p {
+      color: var(--text-muted);
+      font-size: 14.5px;
+      margin-top: 6px;
+      max-width: 620px;
+    }
+
+    /* Products Grid */
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(335px, 1fr));
+      gap: 26px;
+    }
+
+    .product-card {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.28s cubic-bezier(.22,1,.36,1), box-shadow 0.28s ease;
+    }
+    .product-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 24px 48px rgba(24, 52, 94, 0.2), inset 0 2px 2px #fff;
+    }
+
+    /* 3:4 Poster Frame with Liquid Glass Specular Sheen */
+    .poster-frame {
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      border-radius: 20px;
+      overflow: hidden;
+      position: relative;
+      background: linear-gradient(135deg, rgba(251, 146, 60, 0.35), rgba(56, 189, 248, 0.4), rgba(168, 85, 247, 0.45));
+      border: 1.5px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 12px 24px rgba(15, 23, 42, 0.12), inset 0 2px 6px rgba(255, 255, 255, 0.8);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .poster-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .poster-placeholder {
+      text-align: center;
+      padding: 20px;
+      font-weight: 700;
+      color: var(--text-main);
+      font-size: 14px;
+    }
+
+    .card-title {
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1.3;
+      margin-bottom: 8px;
+    }
+
+    .card-desc {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      line-height: 1.55;
+      margin-bottom: 14px;
+    }
+
+    .feature-glass-box {
+      background: rgba(255, 255, 255, 0.48);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+    }
+    .feature-glass-box ul {
+      list-style: none;
+      display: grid;
+      gap: 7px;
+    }
+    .feature-glass-box li {
+      font-size: 12.8px;
+      font-weight: 600;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      color: var(--text-main);
+    }
+    .check-badge {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #2563eb, #06b6d4);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    /* Inline Coupon Bar */
+    .coupon-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .glass-input {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.62);
+      border: 1.5px solid rgba(255, 255, 255, 0.9);
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-main);
+      outline: none;
+      box-shadow: inset 0 2px 5px rgba(15, 23, 42, 0.06);
+    }
+    .glass-input:focus {
+      border-color: var(--accent-blue);
+      background: rgba(255, 255, 255, 0.88);
+    }
+    .coupon-status {
+      font-size: 12px;
+      font-weight: 700;
+      min-height: 18px;
+      margin-bottom: 10px;
+    }
+
+    /* Price & Buy Footer */
+    .price-buy-bar {
+      background: rgba(255, 255, 255, 0.56);
+      border: 1.5px solid rgba(255, 255, 255, 0.92);
+      border-radius: 18px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .price-lbl {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+    .price-num {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--accent-blue);
+    }
+    .price-old {
+      font-size: 13px;
+      text-decoration: line-through;
+      color: var(--text-muted);
+      margin-left: 5px;
+    }
+
+    /* User Purchase History */
+    .history-card {
+      margin-top: 28px;
+      padding: 24px;
+    }
+    .order-item {
+      background: rgba(255, 255, 255, 0.58);
+      border: 1.5px solid rgba(255, 255, 255, 0.9);
+      border-radius: 16px;
+      padding: 14px 18px;
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .badge-approved {
+      background: rgba(16, 185, 129, 0.16);
+      color: var(--success);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    /* Compliance Section */
+    .comp-box {
+      margin-top: 28px;
+      padding: 24px;
+    }
+    .comp-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-bottom: 16px;
+    }
+    .comp-content {
+      background: rgba(255, 255, 255, 0.55);
+      border: 1.5px solid rgba(255, 255, 255, 0.9);
+      border-radius: 18px;
+      padding: 18px;
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: var(--text-main);
+    }
+    .comp-content h4 { color: var(--accent-blue); margin-bottom: 8px; font-size: 16px; }
+    .comp-content ul { margin: 8px 0 8px 20px; }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-backdrop.active { display: flex; }
+
+    .modal-box {
+      width: 100%;
+      max-width: 450px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: rgba(240, 247, 255, 0.88);
+      backdrop-filter: blur(26px);
+      border: 2px solid rgba(255, 255, 255, 0.95);
+      border-radius: 28px;
+      padding: 26px;
+      box-shadow: 0 28px 60px rgba(15, 23, 42, 0.25);
+    }
+    .modal-box.wide { max-width: 860px; }
+
+    .modal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .close-x {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1.5px solid #fff;
+      background: rgba(255, 255, 255, 0.75);
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .field-lbl {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+    .field-wrap { margin-bottom: 13px; }
+
+    .admin-card {
+      background: rgba(255, 255, 255, 0.62);
+      border: 1.5px solid #fff;
+      border-radius: 20px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+    .admin-card h4 {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--accent-blue);
+      margin-bottom: 12px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 12px;
+    }
+
+    /* Switch */
+    .toggle-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.7);
+      padding: 12px 16px;
+      border-radius: 16px;
+      border: 1px solid #fff;
+      margin-bottom: 12px;
+    }
+    .switch { position: relative; display: inline-block; width: 50px; height: 28px; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; cursor: pointer; inset: 0;
+      background: #cbd5e1; border-radius: 34px; transition: 0.25s;
+    }
+    .slider:before {
+      position: absolute; content: ""; height: 20px; width: 20px; left: 4px; bottom: 4px;
+      background: #fff; border-radius: 50%; transition: 0.25s;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+    input:checked + .slider { background: linear-gradient(135deg, #2563eb, #06b6d4); }
+    input:checked + .slider:before { transform: translateX(22px); }
+
+    .admin-list-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 14px;
+      background: rgba(255, 255, 255, 0.75);
+      border-radius: 14px;
+      margin-top: 8px;
+      border: 1px solid #fff;
+      font-size: 13px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(12px);
+      color: #fff;
+      padding: 13px 20px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 600;
+      box-shadow: 0 14px 30px rgba(0,0,0,0.25);
+      z-index: 250;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="prism-orb prism-1"></div>
+  <div class="prism-orb prism-2"></div>
+
+  <!-- Top Liquid Glass Header -->
+  <header class="topbar">
+    <div class="liquid-panel topbar-inner">
+      <div class="brand-badge" id="secretBrandTrigger" title="Make AI Earning">
+        <div class="brand-logo-wrap" id="brandLogoContainer">
+          <img id="defaultBrandLogo" src="data:image/jpeg;base64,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" alt="Make AI Earning Logo" />
+        </div>
+        <div class="brand-title-box">
+          <span class="brand-name">Make AI Earning</span>
+          <span class="brand-sub">Learn • Earn • Grow</span>
+        </div>
+      </div>
+
+      <div class="nav-actions" id="navActions">
+        <button class="glass-btn btn-crystal" onclick="openAuthModal('login')">Login</button>
+        <button class="glass-btn btn-liquid-primary" onclick="openAuthModal('signup')">Sign Up</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Storefront -->
+  <main class="container">
+    <section class="liquid-panel hero-banner">
+      <div>
+        <div class="hero-pill">
+          <span class="pulse-dot"></span>
+          <span>AUTOMATED AI &amp; REFERRAL TOOLS • INSTANT GOOGLE DRIVE ACCESS</span>
+        </div>
+        <h1>Next-Gen AI Earning &amp; Automation Software</h1>
+        <p>.</p>
+      </div>
+    </section>
+
+    <!-- Multi-Product Grid -->
+    <section class="products-grid" id="productsGrid">
+      <div class="liquid-panel" style="padding:30px;text-align:center;font-weight:700;color:var(--text-muted);">
+        Loading software catalog...
+      </div>
+    </section>
+
+    <!-- Logged-In User Purchase History -->
+    <section class="liquid-panel history-card" id="userHistorySection" style="display:none;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <h3 style="font-size:18px;font-weight:800;">My Purchases &amp; Unlocked Software Links</h3>
+        <button class="glass-btn btn-crystal" style="padding:7px 14px;font-size:12px;" onclick="loadUserOrders()">↻ Refresh</button>
+      </div>
+      <div id="userOrdersList"></div>
+    </section>
+
+    <!-- Razorpay Compliance Pages (Terms, Privacy, Refund, Contact) -->
+    <section class="liquid-panel comp-box">
+      <div class="comp-tabs">
+        <button type="button" class="glass-btn btn-liquid-primary comp-tab-btn" onclick="switchCompTab('terms', this)">Terms &amp; Conditions</button>
+        <button type="button" class="glass-btn btn-crystal comp-tab-btn" onclick="switchCompTab('privacy', this)">Privacy Policy</button>
+        <button type="button" class="glass-btn btn-crystal comp-tab-btn" onclick="switchCompTab('refund', this)">Refund Policy</button>
+        <button type="button" class="glass-btn btn-crystal comp-tab-btn" onclick="switchCompTab('contact', this)">Contact Us</button>
+      </div>
+
+      <div class="comp-content">
+        <div id="tab-terms" class="comp-tab-content">
+          <h4>Terms &amp; Conditions</h4>
+          <p>Welcome to Make AI Earning. By accessing and using our website, you agree to these terms:</p>
+          <ul>
+            <li>The software tools listed on Make AI Earning (including TimeBucks Unlimited Referral AI Software) are provided for personal automation workflow and educational purposes only.</li>
+            <li>Users are responsible for maintaining the confidentiality of their login credentials.</li>
+            <li>Any misuse, reverse engineering, or unauthorized distribution of our software will lead to immediate account termination.</li>
+            <li>All services and digital tools are subject to change or updates without prior notice.</li>
+            <li>We do not guarantee external earnings, as results depend on external platforms and user configuration.</li>
+          </ul>
+          <p style="font-size:11.5px;color:var(--text-muted);margin-top:6px;">Last Updated: December 2026 | Make AI Earning</p>
+        </div>
+
+        <div id="tab-privacy" class="comp-tab-content" style="display:none;">
+          <h4>Privacy Policy</h4>
+          <p>At Make AI Earning, your privacy is strictly protected:</p>
+          <ul>
+            <li><strong>Information Collected:</strong> We only collect basic email addresses during registration and payment transaction IDs for order fulfillment.</li>
+            <li><strong>Data Usage:</strong> Your email is used solely for secure user account authentication and Google Drive software access.</li>
+            <li><strong>Third-Party Sharing:</strong> We never sell, trade, or share your data with external third parties except for secure payment processing via Razorpay.</li>
+            <li><strong>Security:</strong> All user passwords are encrypted using SHA-256 hashes on secure Google Apps Script backend servers.</li>
+          </ul>
+          <p style="font-size:11.5px;color:var(--text-muted);margin-top:6px;">Last Updated: December 2026 | Make AI Earning</p>
+        </div>
+
+        <div id="tab-refund" class="comp-tab-content" style="display:none;">
+          <h4>Refund &amp; Cancellation Policy</h4>
+          <p>Please review our refund policy before making a purchase:</p>
+          <ul>
+            <li>Since Make AI Earning provides digital software with instant, downloadable Google Drive access, <strong>all sales are final</strong> once the download link is delivered or unlocked.</li>
+            <li>Refunds are only evaluated in the rare case of a confirmed double-payment error, provided you notify us within 24 hours with valid payment proof.</li>
+            <li>Once approved and software access is granted, no cancellations or refunds will be issued.</li>
+          </ul>
+          <p style="font-size:11.5px;color:var(--text-muted);margin-top:6px;">Make AI Earning Digital Software Delivery Terms</p>
+        </div>
+
+        <div id="tab-contact" class="comp-tab-content" style="display:none;">
+          <h4>Contact Us</h4>
+          <p>For support, queries, or software inquiries, reach out to us:</p>
+          <ul style="list-style:none;margin-left:0;">
+            <li><strong>Support Email:</strong> <a href="mailto:pgai.earning@gmail.com" style="color:var(--accent-blue);font-weight:700;text-decoration:none;">pgai.earning@gmail.com</a></li>
+            <li><strong>Telegram Support:</strong> <a href="https://t.me/newaitol" target="_blank" style="color:var(--accent-blue);font-weight:700;text-decoration:none;">t.me/newaitol</a></li>
+            <li><strong>Operating Hours:</strong> 10:00 AM – 8:00 PM IST (Mon – Sat)</li>
+            <li><strong>Registered Address:</strong> Patna, Bihar, India - 800001</li>
+          </ul>
+          <p style="font-size:11.5px;color:var(--text-muted);margin-top:6px;">We typically respond to support emails within 2 to 4 hours.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Auth Modal (Email + Password, No OTP) -->
+  <div class="modal-backdrop" id="authModal">
+    <div class="modal-box">
+      <div class="modal-top">
+        <h3 id="authModalTitle" style="font-weight:800;">Login to Make AI Earning</h3>
+        <button class="close-x" onclick="closeModal('authModal')">✕</button>
+      </div>
+      <form onsubmit="submitAuth(event)">
+        <div class="field-wrap">
+          <label class="field-lbl">Gmail / Email Address</label>
+          <input type="email" id="authEmail" class="glass-input" placeholder="you@gmail.com" required />
+        </div>
+        <div class="field-wrap">
+          <label class="field-lbl">Password</label>
+          <input type="password" id="authPassword" class="glass-input" placeholder="Enter password" required />
+        </div>
+        <button type="submit" class="glass-btn btn-liquid-primary" style="width:100%;" id="authSubmitBtn">Login</button>
+      </form>
+      <p style="margin-top:14px;font-size:13px;color:var(--text-muted);text-align:center;">
+        <span id="authSwitchText">New user?</span>
+        <a href="javascript:void(0)" style="color:var(--accent-blue);font-weight:800;" onclick="toggleAuthMode()" id="authSwitchLink">Create Account</a>
+      </p>
+    </div>
+  </div>
+
+  <!-- Secret Admin Login Modal (5-Tap Trigger on Brand Logo) -->
+  <div class="modal-backdrop" id="adminLoginModal">
+    <div class="modal-box">
+      <div class="modal-top">
+        <h3 style="font-weight:800;">🔐 Restricted Owner Access</h3>
+        <button class="close-x" onclick="closeModal('adminLoginModal')">✕</button>
+      </div>
+      <form onsubmit="verifyAdminLogin(event)">
+        <div class="field-wrap">
+          <label class="field-lbl">Admin Security Password</label>
+          <input type="password" id="adminPassInput" class="glass-input" placeholder="••••••••••••" required />
+        </div>
+        <button type="submit" class="glass-btn btn-liquid-primary" style="width:100%;">Verify &amp; Unlock</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Restricted Admin Control Panel Modal -->
+  <div class="modal-backdrop" id="adminPanelModal">
+    <div class="modal-box wide">
+      <div class="modal-top">
+        <h3 style="font-weight:800;">⚡ Make AI Earning — Master Control Panel</h3>
+        <button class="close-x" onclick="lockAndCloseAdmin()">Lock &amp; Close</button>
+      </div>
+
+      <!-- 1. Brand Logo Manager -->
+      <div class="admin-card">
+        <h4>1. Website Main Logo (Upload / Replace / Delete)</h4>
+        <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+          <img id="adminLogoPreview" src="" alt="Logo Preview" style="width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid #f59e0b;background:#0f172a;display:none;" />
+          <div style="flex:1;min-width:210px;">
+            <input type="file" id="adminLogoFile" accept="image/*" class="glass-input" onchange="handleLogoUpload(this)" />
+          </div>
+          <button type="button" class="glass-btn btn-danger" onclick="deleteBrandLogo()">Delete Logo</button>
+        </div>
+      </div>
+
+      <!-- 2. Razorpay Payment Gateway Settings (Strictly Protected) -->
+      <div class="admin-card">
+        <h4>2. Razorpay Payment Gateway Configuration</h4>
+        <div class="toggle-row">
+          <div>
+            <strong>Enable Razorpay Checkout</strong>
+            <div style="font-size:12px;color:var(--text-muted);">Instant automated checkout &amp; Drive unlock</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="toggleRazorpayMode" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="grid-2">
+          <div class="field-wrap">
+            <label class="field-lbl">Razorpay Key ID (Public)</label>
+            <input type="text" id="adminRzpKeyId" class="glass-input" placeholder="rzp_live_xxxxxxxxxxxx" />
+          </div>
+          <div class="field-wrap">
+            <label class="field-lbl">Razorpay Key Secret (Backend Encrypted / Never Exposed)</label>
+            <input type="password" id="adminRzpKeySecret" class="glass-input" placeholder="Leave blank to keep saved secret" />
+          </div>
+        </div>
+        <button type="button" class="glass-btn btn-liquid-primary" onclick="saveRazorpayConfig()">Save Payment Gateway Settings</button>
+      </div>
+
+      <!-- 3. Add / Edit Software Cards -->
+      <div class="admin-card">
+        <h4 id="productFormHeading">3. Add New Software / Product Card</h4>
+        <input type="hidden" id="editProdId" value="" />
+        <div class="grid-2">
+          <div class="field-wrap">
+            <label class="field-lbl">Software / Product Name</label>
+            <input type="text" id="prodTitle" class="glass-input" placeholder="e.g. TimeBucks Unlimited Referral AI Software" />
+          </div>
+          <div class="field-wrap">
+            <label class="field-lbl">Selling Price (INR ₹)</label>
+            <input type="number" id="prodPrice" class="glass-input" placeholder="500" />
+          </div>
+        </div>
+
+        <div class="field-wrap">
+          <label class="field-lbl">Short Description</label>
+          <input type="text" id="prodDesc" class="glass-input" placeholder="Apne TimeBucks referral code ko automate karein..." />
+        </div>
+
+        <div class="field-wrap">
+          <label class="field-lbl">Key Highlights (Comma separated)</label>
+          <input type="text" id="prodFeatures" class="glass-input" placeholder="Unlimited Automation, One-Click Start, Step-by-Step Video Guide, Direct Google Drive Access" />
+        </div>
+
+        <div class="grid-2">
+          <div class="field-wrap">
+            <label class="field-lbl">Protected Google Drive Link (Unlocked Only After Payment)</label>
+            <input type="url" id="prodDriveLink" class="glass-input" placeholder="https://drive.google.com/..." />
+          </div>
+          <div class="field-wrap">
+            <label class="field-lbl">3:4 Poster Image (Upload to Add or Replace)</label>
+            <input type="file" id="prodPosterFile" accept="image/*" class="glass-input" onchange="encodeProductPoster(this)" />
+          </div>
+        </div>
+
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button type="button" class="glass-btn btn-liquid-primary" id="saveProdBtn" onclick="saveProductCard()">+ Publish Software Card</button>
+          <button type="button" class="glass-btn btn-crystal" id="cancelEditBtn" style="display:none;" onclick="resetProductForm()">Cancel Edit</button>
+        </div>
+
+        <div id="adminProductsList" style="margin-top:16px;"></div>
+      </div>
+
+      <!-- 4. Discount Coupon Manager -->
+      <div class="admin-card">
+        <h4>4. Discount Coupon Codes Manager</h4>
+        <div class="grid-2" style="align-items:end;">
+          <div class="field-wrap" style="margin-bottom:0;">
+            <label class="field-lbl">Coupon Code (e.g. PGAI20)</label>
+            <input type="text" id="cpnCodeInput" class="glass-input" style="text-transform:uppercase;" placeholder="SAVE20" />
+          </div>
+          <div class="field-wrap" style="margin-bottom:0;">
+            <label class="field-lbl">Discount Percentage (%)</label>
+            <input type="number" id="cpnPercentInput" min="1" max="95" class="glass-input" placeholder="20" />
+          </div>
+          <button type="button" class="glass-btn btn-liquid-primary" onclick="saveCouponCode()">+ Create Coupon</button>
+        </div>
+        <div id="adminCouponsList" style="margin-top:12px;"></div>
+      </div>
+
+      <!-- 5. Recent Razorpay Orders -->
+      <div class="admin-card" style="margin-bottom:0;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <h4 style="margin:0;">5. Verified Orders Log</h4>
+          <button class="glass-btn btn-crystal" style="padding:6px 12px;font-size:12px;" onclick="loadAdminOrders()">↻ Refresh</button>
+        </div>
+        <div id="adminOrdersContainer" style="font-size:13px;color:var(--text-muted);">Loading orders...</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toastMsg"></div>
+
+  <script>
+    // PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL BELOW
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyCdA_yqZ6P1AvDDtDS_NESS3G6lFSs_nSOl4jUQPqY0ExuuvCxmTlxbk0yAkvkehlG/exec";
+
+    let appConfig = {
+      razorpay_enabled: false,
+      razorpay_key_id: "",
+      logo_data: ""
+    };
+    let productsList = [];
+    let appliedCoupons = {}; // { productId: { code, percent, finalPrice } }
+    let currentUser = JSON.parse(localStorage.getItem("pgai_user") || "null");
+    let authMode = "login";
+
+    // Admin memory-only session (never persisted in localStorage for strict security)
+    let adminPassCache = "";
+    let adminProductsCache = [];
+    let tempPosterBase64 = "";
+
+    // Compliance Tabs Switcher
+    function switchCompTab(tabId, btn) {
+      document.querySelectorAll('.comp-tab-content').forEach(el => el.style.display = 'none');
+      document.querySelectorAll('.comp-tab-btn').forEach(b => {
+        b.classList.remove('btn-liquid-primary');
+        b.classList.add('btn-crystal');
+      });
+      document.getElementById('tab-' + tabId).style.display = 'block';
+      btn.classList.remove('btn-crystal');
+      btn.classList.add('btn-liquid-primary');
+    }
+
+    // 5-Tap Secret Admin Trigger on Brand Badge
+    let tapCount = 0;
+    let tapTimer = null;
+    document.getElementById("secretBrandTrigger").addEventListener("click", () => {
+      tapCount++;
+      clearTimeout(tapTimer);
+      tapTimer = setTimeout(() => { tapCount = 0; }, 1800);
+      if (tapCount >= 5) {
+        tapCount = 0;
+        document.getElementById("adminPassInput").value = "";
+        openModal("adminLoginModal");
+      }
+    });
+
+    function showToast(msg) {
+      const t = document.getElementById("toastMsg");
+      t.textContent = msg;
+      t.style.display = "block";
+      setTimeout(() => { t.style.display = "none"; }, 3500);
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add("active"); }
+    function closeModal(id) { document.getElementById(id).classList.remove("active"); }
+
+    function lockAndCloseAdmin() {
+      adminPassCache = "";
+      adminProductsCache = [];
+      document.getElementById("adminRzpKeySecret").value = "";
+      closeModal("adminPanelModal");
+    }
+
+    async function apiCall(payload) {
+      const res = await fetch(SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify(payload)
+      });
+      return await res.json();
+    }
+
+    async function initStore() {
+      renderNavState();
+      try {
+        const data = await apiCall({ action: "get_public_config" });
+        if (data.status === "ok") {
+          appConfig = { ...appConfig, ...data.config };
+          productsList = data.products || [];
+          renderBrandLogo(appConfig.logo_data);
+          renderProductsGrid();
+        }
+      } catch (e) {
+        document.getElementById("productsGrid").innerHTML =
+          `<div class="liquid-panel" style="padding:26px;text-align:center;">Connecting to PGAI server...</div>`;
+      }
+      if (currentUser) loadUserOrders();
+    }
+
+    const DEFAULT_LOGO = document.getElementById("defaultBrandLogo").src;
+
+    function renderBrandLogo(logoData) {
+      const wrap = document.getElementById("brandLogoContainer");
+      if (logoData && logoData.startsWith("data:image/")) {
+        wrap.innerHTML = `<img src="${logoData}" alt="Make AI Earning Logo" />`;
+      } else {
+        wrap.innerHTML = `<img src="${DEFAULT_LOGO}" alt="Make AI Earning Logo" />`;
+      }
+    }
+
+    function renderProductsGrid() {
+      const grid = document.getElementById("productsGrid");
+      if (!productsList.length) {
+        grid.innerHTML = `<div class="liquid-panel" style="padding:28px;text-align:center;">No software products published yet.</div>`;
+        return;
+      }
+
+      grid.innerHTML = productsList.map(p => {
+        const basePrice = Number(p.price || 500);
+        const cpn = appliedCoupons[p.id];
+        const finalPrice = cpn ? cpn.finalPrice : basePrice;
+        const feats = String(p.features || "")
+          .split(",")
+          .map(f => f.trim())
+          .filter(Boolean);
+
+        return `
+          <article class="liquid-panel product-card">
+            <div>
+              <div class="poster-frame">
+                ${p.poster_data
+                  ? `<img src="${p.poster_data}" alt="${escapeHtml(p.title)}" loading="lazy" />`
+                  : `<div class="poster-placeholder">${escapeHtml(p.title)}</div>`
+                }
+              </div>
+
+              <h2 class="card-title">${escapeHtml(p.title)}</h2>
+              <p class="card-desc">${escapeHtml(p.description)}</p>
+
+              ${feats.length ? `
+                <div class="feature-glass-box">
+                  <ul>
+                    ${feats.map(f => `<li><span class="check-badge">✓</span><span>${escapeHtml(f)}</span></li>`).join("")}
+                  </ul>
+                </div>
+              ` : ""}
+            </div>
+
+            <div>
+              <div class="coupon-row">
+                <input type="text" class="glass-input" id="cpn_in_${p.id}" placeholder="DISCOUNT COUPON" style="text-transform:uppercase;padding:9px 12px;" value="${cpn ? cpn.code : ''}" />
+                <button type="button" class="glass-btn btn-crystal" style="padding:9px 15px;" onclick="applyCouponToProduct('${p.id}', ${basePrice})">Apply</button>
+              </div>
+              <div class="coupon-status" id="cpn_msg_${p.id}" style="color:${cpn ? 'var(--success)' : 'var(--text-muted)'}">
+                ${cpn ? `✓ ${cpn.code} applied (${cpn.percent}% OFF)` : ''}
+              </div>
+
+              <div class="price-buy-bar">
+                <div>
+                  <div class="price-lbl">Instant License</div>
+                  <div>
+                    <span class="price-num" id="price_txt_${p.id}">₹${finalPrice}</span>
+                    ${cpn ? `<span class="price-old">₹${basePrice}</span>` : ""}
+                  </div>
+                </div>
+                <button type="button" class="glass-btn btn-liquid-primary" onclick="handleBuyClick('${p.id}')">
+                  Buy Now
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    async function applyCouponToProduct(productId, basePrice) {
+      const code = document.getElementById("cpn_in_" + productId).value.trim().toUpperCase();
+      const msgEl = document.getElementById("cpn_msg_" + productId);
+
+      if (!code) {
+        delete appliedCoupons[productId];
+        msgEl.textContent = "";
+        renderProductsGrid();
+        return;
+      }
+
+      msgEl.style.color = "var(--text-muted)";
+      msgEl.textContent = "Verifying coupon...";
+
+      const res = await apiCall({ action: "validate_coupon", code: code });
+      if (res.status === "ok") {
+        const pct = Number(res.discount_percent);
+        const discountAmt = Math.round((basePrice * pct) / 100);
+        const finalPrice = Math.max(1, basePrice - discountAmt);
+        appliedCoupons[productId] = { code: code, percent: pct, finalPrice: finalPrice };
+        renderProductsGrid();
+        showToast(`Coupon ${code} applied! Saved ₹${discountAmt}`);
+      } else {
+        delete appliedCoupons[productId];
+        renderProductsGrid();
+        const errEl = document.getElementById("cpn_msg_" + productId);
+        if (errEl) {
+          errEl.style.color = "var(--danger)";
+          errEl.textContent = res.message || "Invalid coupon code";
+        }
+      }
+    }
+
+    function renderNavState() {
+      const nav = document.getElementById("navActions");
+      if (currentUser) {
+        nav.innerHTML = `
+          <span style="font-size:13px;color:var(--accent-blue);font-weight:700;">${escapeHtml(currentUser.email)}</span>
+          <button class="glass-btn btn-crystal" onclick="logoutUser()">Logout</button>
+        `;
+        document.getElementById("userHistorySection").style.display = "block";
+      } else {
+        nav.innerHTML = `
+          <button class="glass-btn btn-crystal" onclick="openAuthModal('login')">Login</button>
+          <button class="glass-btn btn-liquid-primary" onclick="openAuthModal('signup')">Sign Up</button>
+        `;
+        document.getElementById("userHistorySection").style.display = "none";
+      }
+    }
+
+    function openAuthModal(mode) {
+      authMode = mode;
+      document.getElementById("authModalTitle").textContent = mode === "login" ? "Login to Make AI Earning" : "Create PGAI Account";
+      document.getElementById("authSubmitBtn").textContent = mode === "login" ? "Login" : "Sign Up";
+      document.getElementById("authSwitchText").textContent = mode === "login" ? "New user?" : "Already registered?";
+      document.getElementById("authSwitchLink").textContent = mode === "login" ? "Create Account" : "Login Here";
+      openModal("authModal");
+    }
+
+    function toggleAuthMode() {
+      openAuthModal(authMode === "login" ? "signup" : "login");
+    }
+
+    async function submitAuth(e) {
+      e.preventDefault();
+      const email = document.getElementById("authEmail").value.trim().toLowerCase();
+      const password = document.getElementById("authPassword").value;
+      const res = await apiCall({ action: authMode, email, password });
+      if (res.status === "ok") {
+        currentUser = { email: res.email, token: res.token };
+        localStorage.setItem("pgai_user", JSON.stringify(currentUser));
+        closeModal("authModal");
+        renderNavState();
+        loadUserOrders();
+        showToast("Welcome, " + res.email);
+      } else {
+        showToast(res.message || "Authentication failed");
+      }
+    }
+
+    function logoutUser() {
+      currentUser = null;
+      localStorage.removeItem("pgai_user");
+      renderNavState();
+      showToast("Logged out");
+    }
+
+    function handleBuyClick(productId) {
+      if (!currentUser) {
+        showToast("Please login or sign up first to buy");
+        openAuthModal("login");
+        return;
+      }
+      const product = productsList.find(p => p.id === productId);
+      if (!product) return;
+
+      if (!appConfig.razorpay_enabled || !appConfig.razorpay_key_id) {
+        showToast("Razorpay checkout is currently paused by admin");
+        return;
+      }
+
+      const cpn = appliedCoupons[product.id];
+      const finalAmount = cpn ? cpn.finalPrice : Number(product.price || 500);
+      const couponCode = cpn ? cpn.code : "";
+
+      const options = {
+        key: appConfig.razorpay_key_id,
+        amount: finalAmount * 100,
+        currency: "INR",
+        name: "Make AI Earning",
+        description: product.title,
+        prefill: { email: currentUser.email },
+        handler: async function (response) {
+          showToast("Verifying payment with Razorpay...");
+          const verify = await apiCall({
+            action: "verify_razorpay",
+            email: currentUser.email,
+            token: currentUser.token,
+            payment_id: response.razorpay_payment_id,
+            product_id: product.id,
+            coupon_code: couponCode
+          });
+          if (verify.status === "ok") {
+            showToast("Payment verified! Google Drive link unlocked below.");
+            loadUserOrders();
+            document.getElementById("userHistorySection").scrollIntoView({ behavior: "smooth" });
+          } else {
+            showToast(verify.message || "Payment verification failed.");
+          }
+        },
+        theme: { color: "#2563eb" }
+      };
+      const rzp = new Razorpay(options);
+      rzp.open();
+    }
+
+    async function loadUserOrders() {
+      if (!currentUser) return;
+      const list = document.getElementById("userOrdersList");
+      list.innerHTML = `<p style="font-size:13px;color:var(--text-muted);margin-top:10px;">Loading purchases...</p>`;
+      const res = await apiCall({
+        action: "get_user_orders",
+        email: currentUser.email,
+        token: currentUser.token
+      });
+      if (res.status === "ok" && res.orders.length > 0) {
+        list.innerHTML = res.orders.map(o => `
+          <div class="order-item">
+            <div>
+              <strong>${escapeHtml(o.product_title || "Software License")}</strong> • ₹${o.amount}
+              <div style="font-size:12px;color:var(--text-muted);">Order #${o.order_id} • PayID: ${o.pay_id} • ${o.date}</div>
+            </div>
+            <div>
+              <span class="badge-approved">Unlocked</span>
+              ${o.drive_link
+                ? `<a href="${escapeHtml(o.drive_link)}" target="_blank" rel="noopener" class="glass-btn btn-liquid-primary" style="padding:7px 14px;font-size:12px;text-decoration:none;margin-left:8px;">Download from Drive ↗</a>`
+                : ""
+              }
+            </div>
+          </div>
+        `).join("");
+      } else {
+        list.innerHTML = `<p style="font-size:13px;color:var(--text-muted);margin-top:10px;">No purchases yet.</p>`;
+      }
+    }
+
+    /* ==================== RESTRICTED ADMIN PANEL LOGIC ==================== */
+
+    async function verifyAdminLogin(e) {
+      e.preventDefault();
+      const pass = document.getElementById("adminPassInput").value;
+      const res = await apiCall({ action: "admin_auth", admin_password: pass });
+      if (res.status === "ok") {
+        adminPassCache = pass;
+        closeModal("adminLoginModal");
+        populateAdminPanel(res);
+        openModal("adminPanelModal");
+        loadAdminOrders();
+      } else {
+        showToast("Access Denied: Incorrect Admin Password");
+      }
+    }
+
+    function populateAdminPanel(data) {
+      document.getElementById("toggleRazorpayMode").checked = !!data.config.razorpay_enabled;
+      document.getElementById("adminRzpKeyId").value = data.config.razorpay_key_id || "";
+      document.getElementById("adminRzpKeySecret").value = "";
+
+      const logoPrev = document.getElementById("adminLogoPreview");
+      if (data.config.logo_data) {
+        logoPrev.src = data.config.logo_data;
+        logoPrev.style.display = "block";
+      } else {
+        logoPrev.style.display = "none";
+      }
+
+      adminProductsCache = data.products || [];
+      renderAdminProductsList();
+      renderAdminCouponsList(data.coupons || []);
+    }
+
+    function compressImageToBase64(file, maxW, quality) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement("canvas");
+            const scale = Math.min(1, maxW / img.width);
+            canvas.width = img.width * scale;
+            canvas.height = img.height * scale;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleLogoUpload(input) {
+      const file = input.files[0];
+      if (!file) return;
+      const base64 = await compressImageToBase64(file, 260, 0.85);
+      const res = await apiCall({
+        action: "admin_save_logo",
+        admin_password: adminPassCache,
+        logo_data: base64
+      });
+      if (res.status === "ok") {
+        appConfig.logo_data = base64;
+        renderBrandLogo(base64);
+        const logoPrev = document.getElementById("adminLogoPreview");
+        logoPrev.src = base64;
+        logoPrev.style.display = "block";
+        showToast("Brand logo uploaded & updated!");
+      } else {
+        showToast(res.message || "Logo upload failed");
+      }
+    }
+
+    async function deleteBrandLogo() {
+      if (!confirm("Remove current website logo?")) return;
+      const res = await apiCall({
+        action: "admin_delete_logo",
+        admin_password: adminPassCache
+      });
+      if (res.status === "ok") {
+        appConfig.logo_data = "";
+        renderBrandLogo("");
+        document.getElementById("adminLogoPreview").style.display = "none";
+        document.getElementById("adminLogoFile").value = "";
+        showToast("Brand logo deleted!");
+      }
+    }
+
+    async function saveRazorpayConfig() {
+      const res = await apiCall({
+        action: "admin_save_payment",
+        admin_password: adminPassCache,
+        razorpay_enabled: document.getElementById("toggleRazorpayMode").checked,
+        razorpay_key_id: document.getElementById("adminRzpKeyId").value.trim(),
+        razorpay_key_secret: document.getElementById("adminRzpKeySecret").value.trim()
+      });
+      if (res.status === "ok") {
+        document.getElementById("adminRzpKeySecret").value = "";
+        showToast("Razorpay settings saved securely!");
+        initStore();
+      } else {
+        showToast(res.message || "Failed to save payment settings");
+      }
+    }
+
+    async function encodeProductPoster(input) {
+      const file = input.files[0];
+      if (!file) return;
+      tempPosterBase64 = await compressImageToBase64(file, 480, 0.78);
+      showToast("Poster ready!");
+    }
+
+    async function saveProductCard() {
+      const title = document.getElementById("prodTitle").value.trim();
+      const price = Number(document.getElementById("prodPrice").value || 0);
+      const description = document.getElementById("prodDesc").value.trim();
+      const features = document.getElementById("prodFeatures").value.trim();
+      const driveLink = document.getElementById("prodDriveLink").value.trim();
+      const editId = document.getElementById("editProdId").value;
+
+      if (!title || price <= 0 || !driveLink) {
+        showToast("Title, valid Price, and Google Drive Link are required.");
+        return;
+      }
+
+      const btn = document.getElementById("saveProdBtn");
+      btn.disabled = true;
+      btn.textContent = "Saving...";
+
+      const res = await apiCall({
+        action: "admin_upsert_product",
+        admin_password: adminPassCache,
+        id: editId,
+        title: title,
+        price: price,
+        description: description,
+        features: features,
+        drive_link: driveLink,
+        poster_data: tempPosterBase64
+      });
+
+      btn.disabled = false;
+      btn.textContent = "+ Publish Software Card";
+
+      if (res.status === "ok") {
+        resetProductForm();
+        adminProductsCache = res.products || [];
+        renderAdminProductsList();
+        initStore();
+        showToast(editId ? "Software card updated!" : "New software card published!");
+      } else {
+        showToast(res.message || "Failed to save product");
+      }
+    }
+
+    function editProductCard(prodId) {
+      const p = adminProductsCache.find(item => item.id === prodId);
+      if (!p) return;
+      document.getElementById("editProdId").value = p.id;
+      document.getElementById("prodTitle").value = p.title;
+      document.getElementById("prodPrice").value = p.price;
+      document.getElementById("prodDesc").value = p.description;
+      document.getElementById("prodFeatures").value = p.features;
+      document.getElementById("prodDriveLink").value = p.drive_link || "";
+      tempPosterBase64 = "";
+      document.getElementById("productFormHeading").textContent = "3. Edit Software Card";
+      document.getElementById("saveProdBtn").textContent = "Save Changes";
+      document.getElementById("cancelEditBtn").style.display = "inline-flex";
+    }
+
+    function resetProductForm() {
+      document.getElementById("editProdId").value = "";
+      document.getElementById("prodTitle").value = "";
+      document.getElementById("prodPrice").value = "";
+      document.getElementById("prodDesc").value = "";
+      document.getElementById("prodFeatures").value = "";
+      document.getElementById("prodDriveLink").value = "";
+      document.getElementById("prodPosterFile").value = "";
+      tempPosterBase64 = "";
+      document.getElementById("productFormHeading").textContent = "3. Add New Software / Product Card";
+      document.getElementById("saveProdBtn").textContent = "+ Publish Software Card";
+      document.getElementById("cancelEditBtn").style.display = "none";
+    }
+
+    async function deleteProductCard(prodId) {
+      if (!confirm("Delete this software card permanently?")) return;
+      const res = await apiCall({
+        action: "admin_delete_product",
+        admin_password: adminPassCache,
+        id: prodId
+      });
+      if (res.status === "ok") {
+        adminProductsCache = res.products || [];
+        renderAdminProductsList();
+        initStore();
+        showToast("Software card deleted!");
+      }
+    }
+
+    function renderAdminProductsList() {
+      const box = document.getElementById("adminProductsList");
+      if (!adminProductsCache.length) {
+        box.innerHTML = `<p style="font-size:12.5px;color:var(--text-muted);">No cards found.</p>`;
+        return;
+      }
+      box.innerHTML = adminProductsCache.map(p => `
+        <div class="admin-list-row">
+          <div>
+            <strong>${escapeHtml(p.title)}</strong> • ₹${p.price}
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="glass-btn btn-crystal" style="padding:5px 12px;font-size:12px;" onclick="editProductCard('${p.id}')">Edit</button>
+            <button type="button" class="glass-btn btn-danger" style="padding:5px 12px;font-size:12px;" onclick="deleteProductCard('${p.id}')">Delete</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    async function saveCouponCode() {
+      const code = document.getElementById("cpnCodeInput").value.trim().toUpperCase();
+      const pct = Number(document.getElementById("cpnPercentInput").value || 0);
+      if (!code || pct < 1 || pct > 95) {
+        showToast("Enter valid coupon code & discount % (1-95).");
+        return;
+      }
+      const res = await apiCall({
+        action: "admin_save_coupon",
+        admin_password: adminPassCache,
+        code: code,
+        discount_percent: pct
+      });
+      if (res.status === "ok") {
+        document.getElementById("cpnCodeInput").value = "";
+        document.getElementById("cpnPercentInput").value = "";
+        renderAdminCouponsList(res.coupons || []);
+        showToast("Coupon saved!");
+      }
+    }
+
+    async function deleteCouponCode(code) {
+      const res = await apiCall({
+        action: "admin_delete_coupon",
+        admin_password: adminPassCache,
+        code: code
+      });
+      if (res.status === "ok") {
+        renderAdminCouponsList(res.coupons || []);
+        showToast("Coupon deleted!");
+      }
+    }
+
+    function renderAdminCouponsList(coupons) {
+      const box = document.getElementById("adminCouponsList");
+      if (!coupons.length) {
+        box.innerHTML = `<p style="font-size:12.5px;color:var(--text-muted);">No active coupons.</p>`;
+        return;
+      }
+      box.innerHTML = coupons.map(c => `
+        <div class="admin-list-row">
+          <div><strong>${escapeHtml(c.code)}</strong> — ${c.discount_percent}% OFF</div>
+          <button type="button" class="glass-btn btn-danger" style="padding:4px 11px;font-size:12px;" onclick="deleteCouponCode('${escapeHtml(c.code)}')">Delete</button>
+        </div>
+      `).join("");
+    }
+
+    async function loadAdminOrders() {
+      const box = document.getElementById("adminOrdersContainer");
+      const res = await apiCall({ action: "admin_get_orders", admin_password: adminPassCache });
+      if (res.status === "ok" && res.orders.length > 0) {
+        box.innerHTML = res.orders.map(o => `
+          <div class="admin-list-row">
+            <div>
+              <strong>${escapeHtml(o.email)}</strong> • ${escapeHtml(o.product_title)} • ₹${o.amount}
+              <div style="font-size:11.5px;color:var(--text-muted);">PayID: ${o.pay_id} ${o.coupon ? `(Coupon: ${o.coupon})` : ""} • ${o.date}</div>
+            </div>
+            <span class="badge-approved">${o.status}</span>
+          </div>
+        `).join("");
+      } else {
+        box.innerHTML = "No orders recorded yet.";
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || "").replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    initStore();
+  </script>
+</body>
+</html>
