@@ -709,7 +709,6 @@
             <li><strong>Operating Hours:</strong> 10:00 AM – 8:00 PM IST (Mon – Sat)</li>
             <li><strong>Registered Address:</strong> Patna, Bihar, India - 800001</li>
           </ul>
-          <p style="font-size:11.5px;color:var(--text-muted);margin-top:6px;">We typically respond to support emails within 2 to 4 hours.</p>
         </div>
       </div>
     </section>
@@ -731,6 +730,17 @@
         </div>
         <button type="submit" id="utrSubmitBtn" class="glass-btn btn-liquid-primary" style="width:100%;">Submit &amp; Unlock Link</button>
       </form>
+    </div>
+  </div>
+
+  <!-- Trial Video Modal -->
+  <div class="modal-backdrop" id="trialModal">
+    <div class="modal-box">
+      <div class="modal-top">
+        <h3 style="font-weight:800;">Software Demo</h3>
+        <button class="close-x" onclick="closeTrialVideo()">✕</button>
+      </div>
+      <video id="trialVideo" controls playsinline preload="none" style="width:100%;max-height:65vh;border-radius:16px;background:#000;"></video>
     </div>
   </div>
 
@@ -917,6 +927,9 @@
     const UPI_NAME = "Make AI Earning";
     let upiOrder = null;
 
+    // DEMO VIDEO KA LINK YAHAN DAALEIN, jaise "demo.mp4"
+    const TRIAL_VIDEO_URL = "TV1.mp4";
+
     let appConfig = {
       razorpay_enabled: false,
       razorpay_key_id: "",
@@ -1071,6 +1084,9 @@
                   Buy Now
                 </button>
               </div>
+              <button type="button" onclick="openTrialVideo()" style="width:100%;margin-top:12px;padding:11px;border-radius:14px;border:1.5px dashed currentColor;background:transparent;color:inherit;font:inherit;font-weight:800;cursor:pointer;">
+                ▶ Kharidne se pehle 15 sec ka demo dekhein
+              </button>
             </div>
           </article>
         `;
@@ -1211,6 +1227,22 @@
       };
       const rzp = new Razorpay(options);
       rzp.open();
+    }
+
+    function openTrialVideo() {
+      if (!TRIAL_VIDEO_URL) {
+        showToast("Demo video jald aa raha hai");
+        return;
+      }
+      const video = document.getElementById("trialVideo");
+      if (!video.getAttribute("src")) video.src = TRIAL_VIDEO_URL;
+      openModal("trialModal");
+      video.play().catch(() => {});
+    }
+
+    function closeTrialVideo() {
+      document.getElementById("trialVideo").pause();
+      closeModal("trialModal");
     }
 
     function openUpiPayment(product) {
