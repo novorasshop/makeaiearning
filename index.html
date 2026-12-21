@@ -7,6 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
     :root {
       --bg-base: #dce8f5;
@@ -714,6 +715,25 @@
     </section>
   </main>
 
+  <!-- UPI QR Payment Modal (used when Razorpay is not configured) -->
+  <div class="modal-backdrop" id="upiModal">
+    <div class="modal-box">
+      <div class="modal-top">
+        <h3 style="font-weight:800;">Scan &amp; Pay via UPI</h3>
+        <button class="close-x" onclick="closeModal('upiModal')">✕</button>
+      </div>
+      <p id="upiInfo" style="text-align:center;font-weight:800;margin-bottom:12px;"></p>
+      <div id="upiQrBox" style="width:224px;margin:0 auto 14px;padding:12px;background:#fff;border-radius:16px;"></div>
+      <form onsubmit="submitUtr(event)">
+        <div class="field-wrap">
+          <label class="field-lbl">UTR / Transaction Reference Number (12 digit)</label>
+          <input type="text" id="utrInput" class="glass-input" inputmode="numeric" pattern="[0-9]{12}" maxlength="12" placeholder="Payment ke baad UTR yahan daalein" required />
+        </div>
+        <button type="submit" id="utrSubmitBtn" class="glass-btn btn-liquid-primary" style="width:100%;">Submit &amp; Unlock Link</button>
+      </form>
+    </div>
+  </div>
+
   <!-- Auth Modal (Email + Password, No OTP) -->
   <div class="modal-backdrop" id="authModal">
     <div class="modal-box">
@@ -803,6 +823,17 @@
         <button type="button" class="glass-btn btn-liquid-primary" onclick="saveRazorpayConfig()">Save Payment Gateway Settings</button>
       </div>
 
+      <!-- UPI QR Code Upload -->
+      <div class="admin-card">
+        <h4>UPI QR Code (Razorpay band hone par dikhega)</h4>
+        <img id="adminQrPreview" alt="QR Preview" style="display:none;width:160px;background:#fff;padding:8px;border-radius:12px;margin-bottom:10px;" />
+        <div class="field-wrap">
+          <label class="field-lbl">QR Code Image Upload</label>
+          <input type="file" id="adminQrFile" accept="image/*" class="glass-input" onchange="handleQrUpload(this)" />
+        </div>
+        <button type="button" class="glass-btn btn-danger" onclick="deleteQrCode()">Remove QR Code</button>
+      </div>
+
       <!-- 3. Add / Edit Software Cards -->
       <div class="admin-card">
         <h4 id="productFormHeading">3. Add New Software / Product Card</h4>
@@ -881,10 +912,16 @@
     // PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL BELOW
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyCdA_yqZ6P1AvDDtDS_NESS3G6lFSs_nSOl4jUQPqY0ExuuvCxmTlxbk0yAkvkehlG/exec";
 
+    // APNI UPI ID AUR NAAM YAHAN DAALEIN (QR isi se banega)
+    const UPI_ID = "";
+    const UPI_NAME = "Make AI Earning";
+    let upiOrder = null;
+
     let appConfig = {
       razorpay_enabled: false,
       razorpay_key_id: "",
-      logo_data: ""
+      logo_data: "",
+      qr_data: ""
     };
     let productsList = [];
     let appliedCoupons = {}; // { productId: { code, percent, finalPrice } }
@@ -1137,7 +1174,7 @@
       if (!product) return;
 
       if (!appConfig.razorpay_enabled || !appConfig.razorpay_key_id) {
-        showToast("Razorpay checkout is currently paused by admin");
+        openUpiPayment(product);
         return;
       }
 
@@ -1176,6 +1213,60 @@
       rzp.open();
     }
 
+    function openUpiPayment(product) {
+      if (!appConfig.qr_data && !UPI_ID) {
+        showToast("Payment is currently paused by admin");
+        return;
+      }
+      const cpn = appliedCoupons[product.id];
+      const amount = cpn ? cpn.finalPrice : Number(product.price || 500);
+      upiOrder = { product_id: product.id, coupon_code: cpn ? cpn.code : "", amount };
+
+      document.getElementById("upiInfo").textContent = `${product.title} • ₹${amount}`;
+      document.getElementById("utrInput").value = "";
+      const box = document.getElementById("upiQrBox");
+      box.innerHTML = "";
+      if (appConfig.qr_data) {
+        const img = document.createElement("img");
+        img.src = appConfig.qr_data;
+        img.alt = "UPI QR Code";
+        img.style.width = "100%";
+        box.appendChild(img);
+      } else new QRCode(box, {
+        text: `upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=${encodeURIComponent(UPI_NAME)}&am=${amount}&cu=INR`,
+        width: 200,
+        height: 200
+      });
+      openModal("upiModal");
+    }
+
+    async function submitUtr(e) {
+      e.preventDefault();
+      const btn = document.getElementById("utrSubmitBtn");
+      btn.disabled = true;
+      btn.textContent = "Submitting...";
+      try {
+        const res = await apiCall({
+          action: "submit_utr",
+          email: currentUser.email,
+          token: currentUser.token,
+          utr: document.getElementById("utrInput").value.trim(),
+          ...upiOrder
+        });
+        if (res.status === "ok") {
+          closeModal("upiModal");
+          showToast(res.message || "UTR submitted! Verify hone ke baad link unlock hoga.");
+          loadUserOrders();
+        } else {
+          showToast(res.message || "UTR submit failed");
+        }
+      } catch (err) {
+        showToast("Network error, please try again");
+      }
+      btn.disabled = false;
+      btn.textContent = "Submit & Unlock Link";
+    }
+
     async function loadUserOrders() {
       if (!currentUser) return;
       const list = document.getElementById("userOrdersList");
@@ -1193,7 +1284,7 @@
               <div style="font-size:12px;color:var(--text-muted);">Order #${o.order_id} • PayID: ${o.pay_id} • ${o.date}</div>
             </div>
             <div>
-              <span class="badge-approved">Unlocked</span>
+              <span class="badge-approved">${o.status === "Approved" ? "Unlocked" : escapeHtml(o.status)}</span>
               ${o.drive_link
                 ? `<a href="${escapeHtml(o.drive_link)}" target="_blank" rel="noopener" class="glass-btn btn-liquid-primary" style="padding:7px 14px;font-size:12px;text-decoration:none;margin-left:8px;">Download from Drive ↗</a>`
                 : ""
@@ -1235,6 +1326,8 @@
       } else {
         logoPrev.style.display = "none";
       }
+
+      showAdminQr(data.config.qr_data || "");
 
       adminProductsCache = data.products || [];
       renderAdminProductsList();
@@ -1295,6 +1388,45 @@
         document.getElementById("adminLogoFile").value = "";
         showToast("Brand logo deleted!");
       }
+    }
+
+    function showAdminQr(qr) {
+      const prev = document.getElementById("adminQrPreview");
+      prev.src = qr;
+      prev.style.display = qr ? "block" : "none";
+    }
+
+    async function saveQr(qr) {
+      const res = await apiCall({
+        action: "admin_save_qr",
+        admin_password: adminPassCache,
+        qr_data: qr
+      });
+      if (res.status === "ok") {
+        appConfig.qr_data = qr;
+        showAdminQr(qr);
+        showToast(qr ? "QR code saved!" : "QR code removed!");
+      } else {
+        showToast(res.message || "QR save failed");
+      }
+    }
+
+    async function handleQrUpload(input) {
+      const file = input.files[0];
+      if (!file) return;
+      const base64 = await compressImageToBase64(file, 400, 0.8);
+      input.value = "";
+      // Google Sheet ke ek cell mein 50,000 characters hi aate hain
+      if (base64.length > 50000) {
+        showToast("Image badi hai, sirf QR wala hissa crop karke upload karein");
+        return;
+      }
+      await saveQr(base64);
+    }
+
+    async function deleteQrCode() {
+      if (!confirm("Remove QR code?")) return;
+      await saveQr("");
     }
 
     async function saveRazorpayConfig() {
@@ -1484,12 +1616,28 @@
               <strong>${escapeHtml(o.email)}</strong> • ${escapeHtml(o.product_title)} • ₹${o.amount}
               <div style="font-size:11.5px;color:var(--text-muted);">PayID: ${o.pay_id} ${o.coupon ? `(Coupon: ${o.coupon})` : ""} • ${o.date}</div>
             </div>
-            <span class="badge-approved">${o.status}</span>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <span class="badge-approved">${escapeHtml(o.status)}</span>
+              ${o.status === "Pending"
+                ? `<button type="button" class="glass-btn btn-liquid-primary" style="padding:5px 12px;font-size:12px;" onclick="approveOrder('${escapeHtml(o.order_id)}')">Approve</button>`
+                : ""}
+            </div>
           </div>
         `).join("");
       } else {
         box.innerHTML = "No orders recorded yet.";
       }
+    }
+
+    async function approveOrder(orderId) {
+      if (!confirm("Bank mein payment check kar liya? Order approve karein?")) return;
+      const res = await apiCall({
+        action: "admin_approve_order",
+        admin_password: adminPassCache,
+        order_id: orderId
+      });
+      showToast(res.status === "ok" ? "Order approved! Link unlock ho gaya." : res.message || "Approve failed");
+      loadAdminOrders();
     }
 
     function escapeHtml(str) {
