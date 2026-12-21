@@ -1416,11 +1416,6 @@
       if (!file) return;
       const base64 = await compressImageToBase64(file, 400, 0.8);
       input.value = "";
-      // Google Sheet ke ek cell mein 50,000 characters hi aate hain
-      if (base64.length > 50000) {
-        showToast("Image badi hai, sirf QR wala hissa crop karke upload karein");
-        return;
-      }
       await saveQr(base64);
     }
 
